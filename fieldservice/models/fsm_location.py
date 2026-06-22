@@ -96,10 +96,22 @@ class FSMLocation(models.Model):
     fsm_parent_id = fields.Many2one(string="Deprecated Parent", related="parent_id")
 
     @api.model_create_multi
-    def create(self, vals):
-        res = super().create(vals)
-        res.write({"fsm_location": True})
-        return res
+    def create(self, vals_list):
+        auto_partner_indexes = []
+        for index, vals in enumerate(vals_list):
+            vals.update({"fsm_location": True, "type": "fsm_location"})
+            if not vals.get("partner_id"):
+                if not vals.get("owner_id"):
+                    vals["owner_id"] = self.env.company.partner_id.id
+                auto_partner_indexes.append(index)
+        locations = super(
+            FSMLocation, self.with_context(creating_fsm_location=True)
+        ).create(vals_list)
+        for index in auto_partner_indexes:
+            location = locations[index]
+            if location.partner_id.parent_id != location.owner_id:
+                location.partner_id.parent_id = location.owner_id
+        return locations
 
     @api.depends("partner_id.name", "parent_id.complete_name", "ref")
     def _compute_complete_name(self):
