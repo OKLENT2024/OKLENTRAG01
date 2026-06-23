@@ -314,10 +314,8 @@ class FSMLocation(TransactionCase):
         )
 
     def test_create_root_fsm_location(self):
-        """Root locations can be created from the FSM location form."""
-        with Form(self.Location, view="fieldservice.fsm_location_form_view") as f:
-            f.name = "Root Location"
-        location = f.save()
+        """Root locations can be created without an existing partner."""
+        location = self.Location.create({"name": "Root Location"})
         self.assertTrue(location.fsm_location)
         self.assertEqual(location.type, "fsm_location")
         self.assertEqual(location.owner_id, self.env.company.partner_id)

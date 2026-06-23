@@ -30,6 +30,7 @@ class FSMLocation(models.Model):
         required=True,
         ondelete="restrict",
         auto_join=True,
+        default=lambda self: self.env.company.partner_id,
     )
     contact_id = fields.Many2one(
         "res.partner",
